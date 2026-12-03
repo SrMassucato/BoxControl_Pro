@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BoxControl Pro — Gestão de Estoque de Caixas de Papelão</title>
+
+    <!-- Tailwind CSS via CDN (utilitários de layout e responsividade) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons via CDN (biblioteca de ícones SVG) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Folha de estilos personalizada (paleta Kraft, fonte e ajustes visuais) -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== CABEÇALHO / NAVEGAÇÃO ==================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo e Título da Aplicação -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-kraft-600 text-white p-2 rounded-xl shadow-sm flex items-center justify-center">
+                        <i data-lucide="package" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-none">
+                            BoxControl <span class="text-kraft-600">Pro</span>
+                        </h1>
+                        <p class="text-xs text-slate-500 hidden sm:block mt-0.5">
+                            Gestão de Estoque de Embalagens e Papelão
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Botões de Ação Principais -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button id="btnExportCsv" type="button" class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 active:bg-slate-100 transition-colors shadow-sm" title="Exportar inventário em CSV">
+                        <i data-lucide="download" class="w-4 h-4 text-slate-500"></i>
+                        <span class="hidden md:inline">Exportar CSV</span>
+                    </button>
+                    <button id="btnNewBox" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-white bg-kraft-600 rounded-xl hover:bg-kraft-700 active:bg-kraft-800 transition-colors shadow-sm">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Nova Caixa</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Painel de Indicadores (KPIs) -->
+        <section aria-label="Indicadores de Estoque" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- KPI 1: Total de Unidades -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total em Estoque</p>
+                    <p id="kpiTotalUnits" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</p>
+                    <p class="text-xs text-slate-500 mt-1">unidades físicas</p>
+                </div>
+                <div class="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
+                    <i data-lucide="boxes" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <!-- KPI 2: Valor Total do Inventário -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Valor do Inventário</p>
+                    <p id="kpiTotalValue" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">R$ 0,00</p>
+                    <p class="text-xs text-slate-500 mt-1">custo estimado</p>
+                </div>
+                <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
+                    <i data-lucide="dollar-sign" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <!-- KPI 3: Alertas de Estoque Baixo ou Zerado -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Alertas de Reposição</p>
+                    <p id="kpiLowStock" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1">0</p>
+                    <p class="text-xs text-slate-500 mt-1">itens críticos ou zerados</p>
+                </div>
+                <div class="p-2.5 bg-amber-50 text-amber-600 rounded-xl">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <!-- KPI 4: Quantidade de Modelos (SKUs) -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Modelos (SKUs)</p>
+                    <p id="kpiTotalSkus" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</p>
+                    <p class="text-xs text-slate-500 mt-1">formatos cadastrados</p>
+                </div>
+                <div class="p-2.5 bg-kraft-100 text-kraft-700 rounded-xl">
+                    <i data-lucide="ruler" class="w-5 h-5"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Barra de Abas (Alternância entre Inventário e Histórico) -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-3">
+            <div class="flex items-center gap-2 bg-slate-200/70 p-1 rounded-xl w-full sm:w-auto">
+                <button id="tabInventory" type="button" class="flex-1 sm:flex-none px-4 py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="layout-list" class="w-4 h-4"></i>
+                    Inventário
+                </button>
+                <button id="tabHistory" type="button" class="flex-1 sm:flex-none px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="history" class="w-4 h-4"></i>
+                    Movimentações
+                    <span id="historyBadge" class="bg-slate-300 text-slate-700 text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+
+            <div class="text-xs text-slate-500 flex items-center gap-1.5">
+                <i data-lucide="info" class="w-4 h-4 text-kraft-600"></i>
+                <span>Dimensões exibidas em <strong>Comprimento × Largura × Altura (cm)</strong></span>
+            </div>
+        </div>
+
+        <!-- ==================== ABA 1: INVENTÁRIO ==================== -->
+        <section id="viewInventory" class="space-y-4">
+            <!-- Barra de Busca, Filtros e Ordenação -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row gap-3">
+                <!-- Campo de Busca Textual -->
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input id="searchInput" type="text" placeholder="Buscar por código SKU, descrição, medidas (ex: 30x20) ou localização..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500 focus:bg-white transition-all">
+                </div>
+
+                <!-- Seletores de Filtro e Ordenação -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 lg:w-auto">
+                    <select id="filterStatus" class="px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500 text-slate-700">
+                        <option value="all">Status: Todos</option>
+                        <option value="ok">Estoque Normal</option>
+                        <option value="low">Estoque Baixo</option>
+                        <option value="out">Zerado</option>
+                    </select>
+
+                    <select id="filterFlute" class="px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500 text-slate-700">
+                        <option value="all">Onda: Todas</option>
+                        <option value="Onda E">Onda E (Micro)</option>
+                        <option value="Onda B">Onda B (Simples)</option>
+                        <option value="Onda C">Onda C (Simples)</option>
+                        <option value="Onda BC">Onda BC (Dupla)</option>
+                    </select>
+
+                    <select id="sortBy" class="px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500 text-slate-700">
+                        <option value="name">Ordenar: Nome (A-Z)</option>
+                        <option value="qty-asc">Menor Estoque</option>
+                        <option value="qty-desc">Maior Estoque</option>
+                        <option value="cost-desc">Maior Custo Unit.</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Listagem de Itens (Tabela no Desktop / Cards no Mobile) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <!-- Visualização em Tabela (Telas médias e grandes) -->
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                <th class="py-3.5 px-4">Modelo / SKU</th>
+                                <th class="py-3.5 px-4">Especificações</th>
+                                <th class="py-3.5 px-4">Localização</th>
+                                <th class="py-3.5 px-4 text-right">Custo Unit.</th>
+                                <th class="py-3.5 px-4 text-center">Saldo / Mín.</th>
+                                <th class="py-3.5 px-4 text-center">Status</th>
+                                <th class="py-3.5 px-4 text-right">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Linhas geradas dinamicamente pelo script.js -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Visualização em Cards (Telas móveis) -->
+                <div id="inventoryMobileCards" class="md:hidden divide-y divide-slate-100">
+                    <!-- Cards gerados dinamicamente pelo script.js -->
+                </div>
+
+                <!-- Estado Vazio (exibido quando nenhum item corresponde à busca) -->
+                <div id="emptyInventoryState" class="hidden py-12 px-4 text-center">
+                    <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="package-search" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-slate-900">Nenhuma caixa encontrada</h3>
+                    <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
+                        Tente ajustar os filtros de busca ou cadastre um novo modelo de caixa de papelão.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ABA 2: HISTÓRICO DE MOVIMENTAÇÕES ==================== -->
+        <section id="viewHistory" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <!-- Cabeçalho do Histórico com Filtro por Tipo -->
+                <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Registro de Auditoria</h2>
+                        <p class="text-xs text-slate-500">Últimas entradas, saídas e ajustes realizados nesta sessão</p>
+                    </div>
+                    <select id="filterHistoryType" class="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500 text-slate-700">
+                        <option value="all">Todas as movimentações</option>
+                        <option value="in">Apenas Entradas</option>
+                        <option value="out">Apenas Saídas</option>
+                    </select>
+                </div>
+
+                <!-- Tabela de Auditoria -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                <th class="py-3 px-4">Data / Hora</th>
+                                <th class="py-3 px-4">Tipo</th>
+                                <th class="py-3 px-4">Item (SKU)</th>
+                                <th class="py-3 px-4 text-right">Qtd.</th>
+                                <th class="py-3 px-4 text-right">Saldo Final</th>
+                                <th class="py-3 px-4">Motivo / Observação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Linhas geradas dinamicamente pelo script.js -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Estado Vazio do Histórico -->
+                <div id="emptyHistoryState" class="hidden py-12 px-4 text-center">
+                    <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="clipboard-list" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-slate-900">Sem movimentações registradas</h3>
+                    <p class="text-sm text-slate-500 mt-1">
+                        As entradas e saídas de estoque aparecerão aqui automaticamente.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== MODAL: CADASTRO / EDIÇÃO DE CAIXA ==================== -->
+    <div id="boxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl border border-slate-200 overflow-hidden my-auto">
+            <!-- Cabeçalho do Modal -->
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-kraft-100 text-kraft-700 rounded-xl">
+                        <i data-lucide="package-plus" class="w-5 h-5"></i>
+                    </div>
+                    <h2 id="boxModalTitle" class="text-lg font-bold text-slate-900">Cadastrar Nova Caixa</h2>
+                </div>
+                <button type="button" onclick="closeBoxModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/60 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Formulário de Dados da Caixa -->
+            <form id="boxForm" class="p-6 space-y-5">
+                <input type="hidden" id="boxId">
+
+                <!-- Linha 1: SKU e Descrição -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="boxSku" class="block text-xs font-semibold text-slate-700 mb-1">Código SKU</label>
+                        <input id="boxSku" type="text" placeholder="Ex: CX-302015-B" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500 uppercase">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="boxName" class="block text-xs font-semibold text-slate-700 mb-1">Descrição do Modelo</label>
+                        <input id="boxName" type="text" placeholder="Ex: Caixa E-commerce Padrão Média" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500">
+                    </div>
+                </div>
+
+                <!-- Linha 2: Dimensões Internas -->
+                <div class="bg-kraft-50/70 p-4 rounded-xl border border-kraft-200/70 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-kraft-800 flex items-center gap-1.5">
+                            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> Dimensões Internas (cm)
+                        </span>
+                        <span id="volumePreview" class="text-xs font-medium text-kraft-700 bg-kraft-100 px-2.5 py-0.5 rounded-full">
+                            Volume: 0,0 L
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label for="boxLength" class="block text-xs font-medium text-slate-600 mb-1">Comprimento (C)</label>
+                            <input id="boxLength" type="number" step="0.5" min="0" placeholder="30" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500">
+                        </div>
+                        <div>
+                            <label for="boxWidth" class="block text-xs font-medium text-slate-600 mb-1">Largura (L)</label>
+                            <input id="boxWidth" type="number" step="0.5" min="0" placeholder="20" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500">
+                        </div>
+                        <div>
+                            <label for="boxHeight" class="block text-xs font-medium text-slate-600 mb-1">Altura (A)</label>
+                            <input id="boxHeight" type="number" step="0.5" min="0" placeholder="15" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Linha 3: Especificações do Papelão -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="boxFlute" class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Onda</label>
+                        <select id="boxFlute" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500 bg-white">
+                            <option value="">Não definido</option>
+                            <option value="Onda E">Onda E (Micro-ondulado)</option>
+                            <option value="Onda B">Onda B (Parede Simples)</option>
+                            <option value="Onda C">Onda C (Parede Simples)</option>
+                            <option value="Onda BC">Onda BC (Parede Dupla)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="boxMaterial" class="block text-xs font-semibold text-slate-700 mb-1">Papel / Acabamento</label>
+                        <select id="boxMaterial" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500 bg-white">
+                            <option value="">Não definido</option>
+                            <option value="Kraft Pardo">Kraft Pardo</option>
+                            <option value="Reciclado">Reciclado</option>
+                            <option value="Branco">Branco</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="boxStyle" class="block text-xs font-semibold text-slate-700 mb-1">Modelo de Corte</label>
+                        <select id="boxStyle" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500 bg-white">
+                            <option value="">Não definido</option>
+                            <option value="Maleta Normal">Maleta Normal (0201)</option>
+                            <option value="Corte e Vinco">Corte e Vinco</option>
+                            <option value="Envoltória">Envoltória / Sedex</option>
+                            <option value="Tampa e Fundo">Tampa e Fundo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Linha 4: Estoque, Mínimo, Custo e Localização -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div>
+                        <label for="boxQty" class="block text-xs font-semibold text-slate-700 mb-1">Qtd. Atual</label>
+                        <input id="boxQty" type="number" min="0" placeholder="0" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500">
+                    </div>
+                    <div>
+                        <label for="boxMinQty" class="block text-xs font-semibold text-slate-700 mb-1">Estoque Mín.</label>
+                        <input id="boxMinQty" type="number" min="0" placeholder="0" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500">
+                    </div>
+                    <div>
+                        <label for="boxCost" class="block text-xs font-semibold text-slate-700 mb-1">Custo Unit. (R$)</label>
+                        <input id="boxCost" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500">
+                    </div>
+                    <div>
+                        <label for="boxLocation" class="block text-xs font-semibold text-slate-700 mb-1">Localização</label>
+                        <input id="boxLocation" type="text" placeholder="Ex: Rua A - P02" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500">
+                    </div>
+                </div>
+
+                <!-- Botões do Formulário -->
+                <div class="pt-4 border-t border-slate-200 flex justify-end gap-3">
+                    <button type="button" onclick="closeBoxModal()" class="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-kraft-600 rounded-xl hover:bg-kraft-700 transition-colors shadow-sm">
+                        Salvar Modelo
+                    </button>
+                </div>
+            </form>
+
+    <!-- ==================== MODAL: MOVIMENTAÇÃO (ENTRADA / SAÍDA) ==================== -->
+    <div id="moveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md border border-slate-200 overflow-hidden">
+            <div id="moveModalHeader" class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2.5">
+                    <div id="moveModalIconWrap" class="p-2 rounded-xl">
+                        <i id="moveModalIcon" data-lucide="arrow-down-circle" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 id="moveModalTitle" class="text-base font-bold text-slate-900">Registrar Movimentação</h2>
+                        <p id="moveModalSubtitle" class="text-xs text-slate-500">SKU • Saldo atual: 0</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeMoveModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/60 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="moveForm" class="p-6 space-y-4">
+                <input type="hidden" id="moveBoxId">
+                <input type="hidden" id="moveType">
+
+                <!-- Quantidade + Botões de Atalho -->
+                <div>
+                    <label for="moveQty" class="block text-xs font-semibold text-slate-700 mb-1">Quantidade de Caixas *</label>
+                    <input id="moveQty" type="number" min="1" required placeholder="Ex: 100" class="w-full px-3.5 py-2.5 text-base font-semibold border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500">
+                    <div class="flex gap-2 mt-2">
+                        <button type="button" onclick="addQuickMoveQty(10)" class="flex-1 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors">+10</button>
+                        <button type="button" onclick="addQuickMoveQty(50)" class="flex-1 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors">+50</button>
+                        <button type="button" onclick="addQuickMoveQty(100)" class="flex-1 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors">+100</button>
+                        <button type="button" onclick="addQuickMoveQty(500)" class="flex-1 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors">+500</button>
+                    </div>
+                </div>
+
+                <!-- Motivo / Referência -->
+                <div>
+                    <label for="moveReason" class="block text-xs font-semibold text-slate-700 mb-1">Motivo / Referência *</label>
+                    <input id="moveReason" type="text" required placeholder="Ex: NF 4582 Fornecedor ou Expedição Lote 12" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-kraft-500">
+                </div>
+
+                <!-- Alerta de Erro (ex: saldo insuficiente na saída) -->
+                <div id="moveErrorMsg" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700"></div>
+
+                <!-- Botões de Confirmação -->
+                <div class="pt-3 border-t border-slate-200 flex justify-end gap-3">
+                    <button type="button" onclick="closeMoveModal()" class="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors">
+                        Cancelar
+                    </button>
+                    <button id="moveSubmitBtn" type="submit" class="px-5 py-2.5 text-sm font-semibold text-white rounded-xl transition-colors shadow-sm">
+                        Confirmar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRMAÇÃO DE EXCLUSÃO ==================== -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm border border-slate-200 p-6 text-center space-y-4">
+            <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center mx-auto">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-slate-900">Excluir Modelo?</h3>
+                <p id="deleteModalText" class="text-sm text-slate-500 mt-1">
+                    Esta ação removerá o item do inventário atual.
+                </p>
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button type="button" onclick="closeDeleteModal()" class="flex-1 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors">
+                    Cancelar
+                </button>
+                <button id="confirmDeleteBtn" type="button" class="flex-1 px-4 py-2.5 text-sm font-semibold text-white bg-rose-600 rounded-xl hover:bg-rose-700 transition-colors shadow-sm">
+                    Excluir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CONTAINER DE NOTIFICAÇÕES (TOAST) ==================== -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Script principal da aplicação -->
+    <script src="script.js"></script>
+</body>
+</html>
