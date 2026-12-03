@@ -1,82 +1,29 @@
-/* ==========================================================================
-   VARIÁVEIS GLOBAIS (PALETA KRAFT)
-   Define os tons inspirados em papelão kraft usados na identidade visual.
-   ========================================================================== */
 :root {
     --kraft-50: #fdf8f3;
     --kraft-100: #f9ede0;
     --kraft-200: #f2d7bc;
-    --kraft-300: #e8ba8f;
-    --kraft-400: #dd955d;
     --kraft-500: #d4793a;
     --kraft-600: #c6622d;
     --kraft-700: #a54c27;
     --kraft-800: #843e26;
-    --kraft-900: #6b3422;
 }
 
-/* ==========================================================================
-   ESTILOS BASE
-   Aplica a fonte Inter em toda a aplicação.
-   ========================================================================== */
-body {
-    font-family: 'Inter', sans-serif;
-}
+html body { font-family: 'Inter', sans-serif; }
 
-/* ==========================================================================
-   UTILITÁRIOS DA PALETA KRAFT
-   Classes personalizadas compatíveis com a nomenclatura do Tailwind CSS.
-   ========================================================================== */
+/* Fundos */
+.bg-kraft-50\/70 { background-color: color-mix(in srgb, var(--kraft-50) 70%, transparent); }
+.bg-kraft-100 { background-color: var(--kraft-100); }
+.bg-kraft-600 { background-color: var(--kraft-600); }
+.bg-kraft-700, .hover\:bg-kraft-700:hover { background-color: var(--kraft-700); }
+.hover\:bg-kraft-200:hover { background-color: var(--kraft-200); }
+.active\:bg-kraft-800:active { background-color: var(--kraft-800); }
 
-/* Cores de fundo (Background) */
-.bg-kraft-50\/70 {
-    background-color: rgba(253, 248, 243, 0.7);
-}
+/* Textos */
+.text-kraft-600 { color: var(--kraft-600); }
+.text-kraft-700 { color: var(--kraft-700); }
+.text-kraft-800 { color: var(--kraft-800); }
 
-.bg-kraft-100 {
-    background-color: var(--kraft-100);
-}
-
-.bg-kraft-600 {
-    background-color: var(--kraft-600);
-}
-
-.bg-kraft-700 {
-    background-color: var(--kraft-700);
-}
-
-/* Estados interativos de fundo (Hover e Active) */
-.hover\:bg-kraft-700:hover {
-    background-color: var(--kraft-700);
-}
-
-.active\:bg-kraft-800:active {
-    background-color: var(--kraft-800);
-}
-
-/* Cores de texto */
-.text-kraft-600 {
-    color: var(--kraft-600);
-}
-
-.text-kraft-700 {
-    color: var(--kraft-700);
-}
-
-.text-kraft-800 {
-    color: var(--kraft-800);
-}
-
-/* Cores de borda */
-.border-kraft-200\/70 {
-    border-color: rgba(242, 215, 188, 0.7);
-}
-
-.border-kraft-800 {
-    border-color: var(--kraft-800);
-}
-
-/* Anel de foco (Focus Ring) em inputs e selects */
-.focus\:ring-kraft-500:focus {
-    --tw-ring-color: var(--kraft-500);
-}
+/* Bordas e Anéis de Foco */
+.border-kraft-200\/70 { border-color: color-mix(in srgb, var(--kraft-200) 70%, transparent); }
+.border-kraft-800 { border-color: var(--kraft-800); }
+.focus\:ring-kraft-500:focus, .hover\:ring-kraft-500:hover { --tw-ring-color: var(--kraft-500); }
